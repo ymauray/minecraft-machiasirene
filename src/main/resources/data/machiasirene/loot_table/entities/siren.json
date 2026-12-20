@@ -1,0 +1,21 @@
+{
+	"type": "minecraft:entity",
+	"pools": [
+		{
+			"rolls": 1,
+			"entries": [
+				{
+					"type": "minecraft:item",
+					"name": "machiasirene:old_shoe",
+					"weight": 9
+				},
+				{
+					"type": "minecraft:item",
+					"name": "machiasirene:siren_scale",
+					"weight": 1
+				}
+			]
+		}
+	],
+	"random_sequence": "machiasirene:entities/siren"
+}

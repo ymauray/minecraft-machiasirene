@@ -13,7 +13,7 @@ Elles apparaissent là où vivent les poulpes : dans l'eau, près de la surface.
 3. Sinon, vous êtes charmé : vous voilà **au fond de l'eau**, juste sous elle. Attention à la noyade !
 4. Une sirène qui vous a charmé ne peut plus le refaire pendant **10 minutes**.
 
-Rien ne protège de leur chant. Elles ignorent les joueurs en mode créatif. On peut les tuer, mais elles ne laissent aucun butin.
+Rien ne protège de leur chant. Elles ignorent les joueurs en mode créatif.
 
 | Sirène | Cheveux | Queue | Peau |
 | --- | --- | --- | --- |
@@ -24,6 +24,23 @@ Rien ne protège de leur chant. Elles ignorent les joueurs en mode créatif. On 
 | `blond` | blonds | rose | foncée |
 
 L'apparence est tirée au hasard. Pour en choisir une : `/summon machiasirene:siren ~ ~ ~ {machiasirene_variant:"kelp"}`. Un œuf d'apparition se trouve dans l'inventaire créatif. Une sirène placée à moins de 64 blocs d'une autre disparaît aussitôt.
+
+## Les vaincre
+
+Seule une **flèche de roche** blesse une sirène : il en faut quatre. Épées, flèches ordinaires, lave ou noyade ne lui font rien. Ces flèches se tirent à l'arc, à l'arbalète ou au distributeur, et filent sous l'eau sans ralentir. Contre les autres créatures, ce sont des flèches ordinaires.
+
+| Objet | Recette |
+| --- | --- |
+| 4 flèches de roche | Une roche en haut, à gauche et à droite de la grille, un bâton au centre et un en bas |
+| Médaillon de respiration aquatique | Une ficelle au-dessus d'une écaille de sirène |
+
+La roche s'obtient en cuisant des pierres au four.
+
+Une sirène vaincue laisse une vieille chaussure, parfaitement inutile. Une fois sur dix, elle laisse à la place une **écaille de sirène**.
+
+## Le médaillon
+
+Il se porte à la place du plastron et permet de respirer sous l'eau. Il a **10 charges** et en perd une chaque fois que vous ressortez la tête de l'eau. Un plongeon de moins d'une seconde et demie, trop court pour perdre une bulle d'air, ne coûte rien. La dernière charge perdue, il se brise. Il n'empêche pas d'être charmé.
 
 ## Bon à savoir
 

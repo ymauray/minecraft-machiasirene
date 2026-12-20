@@ -3,5 +3,11 @@
 	"item.machiasirene.siren_spawn_egg": "Siren Spawn Egg",
 	"message.machiasirene.charmed": "The siren has charmed you!",
 	"message.machiasirene.too_close": "Another siren lives less than 64 blocks away",
-	"subtitles.machiasirene.siren.song": "Siren sings"
+	"subtitles.machiasirene.siren.song": "Siren sings",
+	"entity.machiasirene.rock_arrow": "Rock Arrow",
+	"item.machiasirene.rock_arrow": "Rock Arrow",
+	"item.machiasirene.old_shoe": "Old Shoe",
+	"item.machiasirene.siren_scale": "Siren Scale",
+	"item.machiasirene.siren_medallion": "Water Breathing Medallion",
+	"item.machiasirene.siren_medallion.charges": "Charges: %s/%s"
 }

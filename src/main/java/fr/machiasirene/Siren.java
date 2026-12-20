@@ -11,6 +11,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
@@ -46,6 +47,8 @@ public class Siren extends WaterAnimal {
 	public static final double SPACING = 64.0;
 	/** Elle ne s'éloigne pas plus que cela de l'endroit où elle est apparue. */
 	private static final int TERRITORY = 16;
+	/** Nombre de flèches de roche pour la tuer. */
+	private static final int ARROWS_TO_KILL = 4;
 	/** Hauteur d'eau qu'il lui faut, en blocs. */
 	private static final int HEIGHT = 3;
 
@@ -209,6 +212,23 @@ public class Siren extends WaterAnimal {
 			level.sendParticles(ParticleTypes.NOTE, getRandomX(1.2), getEyeY() + 0.3 + random.nextDouble() * 0.5, getRandomZ(1.2),
 					0, random.nextInt(25) / 24.0, 0.0, 0.0, 1.0);
 		}
+	}
+
+	/** Rien ne l'atteint, sauf une flèche de roche (et {@code /kill}, ou le vide). */
+	@Override
+	public boolean isInvulnerableTo(ServerLevel level, DamageSource source) {
+		return !(source.getDirectEntity() instanceof RockArrow) && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
+				|| super.isInvulnerableTo(level, source);
+	}
+
+	/** Chaque flèche de roche retire un quart de sa vie, quelle que soit sa vitesse et même en rafale. */
+	@Override
+	public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+		if (source.getDirectEntity() instanceof RockArrow) {
+			damageCooldownTime = 0;
+			return super.hurtServer(level, source, getMaxHealth() / ARROWS_TO_KILL);
+		}
+		return super.hurtServer(level, source, damage);
 	}
 
 	@Override

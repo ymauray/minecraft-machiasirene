@@ -1,0 +1,14 @@
+{
+	"layers": {
+		"humanoid": [
+			{
+				"texture": "machiasirene:siren_medallion"
+			}
+		],
+		"humanoid_baby": [
+			{
+				"texture": "machiasirene:siren_medallion"
+			}
+		]
+	}
+}

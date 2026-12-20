@@ -1,6 +1,7 @@
 package fr.machiasirene.test;
 
 import fr.machiasirene.Machiasirene;
+import fr.machiasirene.RockArrow;
 import fr.machiasirene.Siren;
 import fr.machiasirene.SirenVariant;
 import java.util.List;
@@ -9,13 +10,24 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
+import net.minecraft.client.CameraType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.entity.EntityTypeTest;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
 /**
  * Les règles de la sirène, vérifiées avec un vrai joueur dans un monde solo, et des captures d'écran
@@ -57,6 +69,12 @@ public class SirenClientTest implements FabricClientGameTest {
 			escape();
 			hide();
 			spacing();
+			clear();
+			recipes();
+			arrows();
+			dispenser();
+			loot();
+			medallion();
 		}
 	}
 
@@ -149,6 +167,132 @@ public class SirenClientTest implements FabricClientGameTest {
 		context.waitTicks(5);
 		check("une seule sirène", server.computeOnServer(s -> sirens(s).size()) == 1);
 		check("la première reste", siren().getVariant() == SirenVariant.BLOND);
+	}
+
+	/** Les deux recettes, telles que posées sur l'établi. */
+	private void recipes() {
+		ItemStack none = ItemStack.EMPTY;
+		check("recette : 4 flèches de roche", server.computeOnServer(s -> {
+			ItemStack rock = new ItemStack(Items.STONE);
+			ItemStack stick = new ItemStack(Items.STICK);
+			ItemStack result = craft(s, 3, 3, List.of(none, rock, none, rock, stick, rock, none, stick, none));
+			return result.is(Machiasirene.ROCK_ARROW_ITEM) && result.getCount() == 4;
+		}));
+		check("recette : médaillon", server.computeOnServer(s -> craft(s, 1, 2,
+				List.of(new ItemStack(Items.STRING), new ItemStack(Machiasirene.SIREN_SCALE))).is(Machiasirene.SIREN_MEDALLION)));
+	}
+
+	private static ItemStack craft(MinecraftServer server, int width, int height, List<ItemStack> items) {
+		CraftingInput input = CraftingInput.of(width, height, items);
+		return server.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, server.overworld())
+				.map(recipe -> recipe.value().assemble(input)).orElse(ItemStack.EMPTY);
+	}
+
+	/** Épée et flèche ordinaire sans effet ; quatre flèches de roche, tirées de 12 blocs sous l'eau, la tuent. */
+	private void arrows() {
+		server.runCommand("kill @e[type=item]"); // le butin des sirènes des tests précédents
+		server.runCommand("tp @a 0 106 18 180 0");
+		server.runCommand("summon machiasirene:siren 0 105 0 {NoAI:1b,machiasirene_variant:\"kelp\"}");
+		context.waitTicks(5);
+		check("insensible à l'épée", !server.computeOnServer(s ->
+				siren(s).hurtServer(s.overworld(), s.overworld().damageSources().playerAttack(player(s)), 50.0F)));
+		check("insensible à la noyade", !server.computeOnServer(s ->
+				siren(s).hurtServer(s.overworld(), s.overworld().damageSources().drown(), 50.0F)));
+		server.runCommand("summon minecraft:arrow 0 106 2 {Motion:[0d,0d,-2d]}");
+		context.waitTicks(10);
+		check("insensible à une flèche ordinaire", health() == 20.0F);
+		server.runCommand("kill @e[type=minecraft:arrow]");
+		for (int hit = 1; hit <= 4; hit++) {
+			server.runCommand("summon machiasirene:rock_arrow 0 106 12 {Motion:[0d,0.05d,-2d]}");
+			if (hit == 1) {
+				context.waitTicks(3);
+				context.takeScreenshot("fleche");
+			}
+			context.waitTicks(hit == 1 ? 9 : 12);
+			float expected = 20.0F - 5.0F * hit;
+			check("flèche de roche n° " + hit, hit == 4 ? server.computeOnServer(s -> sirens(s).isEmpty()) : health() == expected);
+		}
+		context.waitTicks(25);
+		check("elle laisse un objet", server.computeOnServer(s -> s.overworld().getEntities(EntityTypeTest.forClass(ItemEntity.class),
+				item -> item.getItem().is(Machiasirene.OLD_SHOE) || item.getItem().is(Machiasirene.SIREN_SCALE)).size()) == 1);
+		server.runCommand("kill @e[type=item]");
+	}
+
+	/** Un distributeur tire la flèche de roche au lieu de la lâcher. */
+	private void dispenser() {
+		server.runCommand("setblock 0 115 -21 minecraft:dispenser[facing=up]{Items:[{Slot:0b,id:\"machiasirene:rock_arrow\",count:1}]}");
+		server.runCommand("setblock 1 115 -21 minecraft:redstone_block");
+		context.waitTicks(8);
+		check("tirée par un distributeur", server.computeOnServer(s ->
+				!s.overworld().getEntities(EntityTypeTest.forClass(RockArrow.class), RockArrow::isAlive).isEmpty()));
+		server.runCommand("fill 0 115 -21 1 115 -21 minecraft:air");
+		server.runCommand("kill @e[type=machiasirene:rock_arrow]");
+	}
+
+	private float health() {
+		return server.computeOnServer(s -> siren(s).getHealth());
+	}
+
+	/** Mille tirages du butin : environ une écaille sur dix, et une chaussure sinon. */
+	private void loot() {
+		int[] counts = server.computeOnServer(s -> {
+			var table = s.reloadableRegistries().getLootTable(Machiasirene.SIREN.getDefaultLootTable().orElseThrow());
+			Siren siren = Machiasirene.SIREN.create(s.overworld(), EntitySpawnReason.COMMAND);
+			LootParams params = new LootParams.Builder(s.overworld())
+					.withParameter(LootContextParams.THIS_ENTITY, siren)
+					.withParameter(LootContextParams.ORIGIN, siren.position())
+					.withParameter(LootContextParams.DAMAGE_SOURCE, s.overworld().damageSources().generic())
+					.create(LootContextParamSets.ENTITY);
+			int[] found = new int[2];
+			for (int i = 0; i < 1000; i++) {
+				for (ItemStack stack : table.getRandomItems(params)) {
+					found[stack.is(Machiasirene.SIREN_SCALE) ? 0 : 1]++;
+				}
+			}
+			return found;
+		});
+		check("butin : " + counts[0] + " écailles et " + counts[1] + " chaussures sur 1000",
+				counts[0] + counts[1] == 1000 && counts[0] > 60 && counts[0] < 140);
+	}
+
+	/** Il fait respirer, perd une charge à la sortie de l'eau, pas pour un plongeon éclair, et se brise à la dixième. */
+	private void medallion() {
+		server.runCommand("effect clear @a");
+		server.runCommand("gamemode survival @a");
+		server.runCommand("tp @a 0 113 -21 0 0");
+		server.runCommand("item replace entity @a armor.chest with machiasirene:siren_medallion");
+		context.runOnClient(client -> client.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+		context.waitTicks(20);
+		context.takeScreenshot("medaillon");
+		context.runOnClient(client -> client.options.setCameraType(CameraType.FIRST_PERSON));
+
+		dive(10);
+		check("un plongeon éclair ne coûte rien", charges() == 10);
+		server.runCommand("tp @a 0 101 0");
+		context.waitTicks(80);
+		check("il respire sous l'eau", server.computeOnServer(s -> player(s).getAirSupply() >= player(s).getMaxAirSupply() - 5));
+		check("aucune charge perdue sous l'eau", charges() == 10);
+		server.runCommand("tp @a 0 113 -21");
+		context.waitTicks(10);
+		check("une charge perdue à la sortie", charges() == 9);
+		server.runCommand("item replace entity @a armor.chest with machiasirene:siren_medallion[damage=9]");
+		dive(45);
+		check("brisé après la dernière charge", server.computeOnServer(s -> player(s).getItemBySlot(EquipmentSlot.CHEST).isEmpty()));
+	}
+
+	/** Passe ce nombre de ticks au fond du bassin, puis remonte sur le bord. */
+	private void dive(int ticks) {
+		server.runCommand("tp @a 0 101 0");
+		context.waitTicks(ticks);
+		server.runCommand("tp @a 0 113 -21");
+		context.waitTicks(10);
+	}
+
+	private int charges() {
+		return server.computeOnServer(s -> {
+			ItemStack stack = player(s).getItemBySlot(EquipmentSlot.CHEST);
+			return stack.getMaxDamage() - stack.getDamageValue();
+		});
 	}
 
 	private void summon(String variant) {

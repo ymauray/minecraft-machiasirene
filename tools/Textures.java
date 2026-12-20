@@ -1,10 +1,11 @@
 import java.awt.image.BufferedImage;
 import java.io.File;
+import java.util.Map;
 import javax.imageio.ImageIO;
 
 /**
  * Dessine toutes les textures du mod, sans partir d'aucune image du jeu : les cinq sirènes (128 × 64),
- * l'œuf d'apparition (16 × 16) et l'icône. Le découpage suit {@code SirenModel} (texOffs de chaque boîte).
+ * les objets (16 × 16), la flèche en vol, le médaillon porté et l'icône. Le découpage suit {@code SirenModel} (texOffs de chaque boîte).
  *
  * Usage : java tools/Textures.java src/main/resources/assets/machiasirene [docs]
  * Avec le second argument, écrit aussi l'icône en 512 × 512 dans ce dossier (icon-512.png).
@@ -38,6 +39,13 @@ public class Textures {
 			write(siren(look), new File(assets, "textures/entity/siren/" + look.name() + ".png"));
 		}
 		write(egg(), new File(assets, "textures/item/siren_spawn_egg.png"));
+		write(sprite(ROCK_ARROW), new File(assets, "textures/item/rock_arrow.png"));
+		write(sprite(OLD_SHOE), new File(assets, "textures/item/old_shoe.png"));
+		write(sprite(SIREN_SCALE), new File(assets, "textures/item/siren_scale.png"));
+		write(sprite(MEDALLION), new File(assets, "textures/item/siren_medallion.png"));
+		write(flyingArrow(), new File(assets, "textures/entity/rock_arrow.png"));
+		write(wornMedallion(), new File(assets, "textures/entity/equipment/humanoid/siren_medallion.png"));
+		write(wornMedallion(), new File(assets, "textures/entity/equipment/humanoid_baby/siren_medallion.png"));
 		BufferedImage portrait = portrait(siren(LOOKS[2]));
 		write(scale(portrait, 8), new File(assets, "icon.png"));
 		if (args.length > 1) {
@@ -115,6 +123,140 @@ public class Textures {
 	}
 
 	// ---------------------------------------------------------------- objets
+
+	/** Les couleurs des dessins ci-dessous, une lettre chacune ; le point est transparent. */
+	static final Map<Character, Integer> PALETTE = Map.ofEntries(
+			Map.entry('k', 0x3c3c42), Map.entry('g', 0x6f6f76), Map.entry('G', 0x8f8f96), Map.entry('w', 0xb9b9c0),   // roche
+			Map.entry('b', 0x5a3d1e), Map.entry('B', 0x8a6233),                                                       // bâton
+			Map.entry('d', 0x2e1d12), Map.entry('m', 0x59391f), Map.entry('M', 0x7a5230), Map.entry('L', 0x9b7148),   // cuir
+			Map.entry('y', 0xcdbb8a), Map.entry('v', 0x5f7d3a),                                                       // lacet, algue
+			Map.entry('t', 0x0f5f63), Map.entry('T', 0x1fb8a8), Map.entry('c', 0x6fe0cf), Map.entry('C', 0xd4fff5),   // écaille
+			Map.entry('p', 0xec6fa5), Map.entry('s', 0xd8d2c4), Map.entry('S', 0xf5f1e6),                             // reflet, ficelle
+			Map.entry('o', 0xb9832a), Map.entry('O', GOLD));
+
+	static final String ROCK_ARROW = """
+			...........kkkk.
+			..........kGwwk.
+			.........kgGGwk.
+			.........kgggGk.
+			.........bkggk..
+			........bBbkk...
+			.......bBb......
+			......bBb.......
+			.....bBb........
+			....bBb.........
+			.kkbBb..........
+			kGkBb...........
+			kwGkk...........
+			kGwGk...........
+			.kkk............
+			................""";
+	static final String OLD_SHOE = """
+			................
+			..dddddd........
+			.dLMMMMMd.......
+			.dLMmmmMd.......
+			.dMMMMyMd.......
+			.dLMMyMMd.......
+			.dMMMMyMd.......
+			.dLMMyMMdd......
+			.dMMMMyMMMddd...
+			.dLMMMMyMMMMLdd.
+			.dMmmMMMMvMMMd..
+			.dMmMMMMvMMMd.d.
+			.dMMMMMMMvMMMMLd
+			.ddddddddddddddd
+			.gkgkgkgkgkgkgk.
+			................""";
+	static final String SIREN_SCALE = """
+			................
+			......tttt......
+			....ttTTTTtt....
+			...tTTccccTTt...
+			..tTcccCCcccTt..
+			..tTcCCCcccTTt..
+			..tTccCccTcpTt..
+			..tTTccccTppTt..
+			..tTcTccTcpTTt..
+			...tTcTTccTTt...
+			...tTTccTcTTt...
+			....tTTccTTt....
+			.....tTTTTt.....
+			......tTTt......
+			.......tt.......
+			................""";
+	static final String MEDALLION = """
+			....ssSSSSss....
+			...s........s...
+			..s..........s..
+			..S..........S..
+			..S..........S..
+			..s..........s..
+			...s........s...
+			....sS....Ss....
+			.....oOOOOo.....
+			....oOTccTOo....
+			....oTcCCcTo....
+			....oTcCcpTo....
+			....oTTcpTTo....
+			....oOTTTTOo....
+			.....oOTTOo.....
+			......oooo......""";
+
+	/** Un objet dessiné lettre par lettre avec la palette. */
+	static BufferedImage sprite(String drawing) {
+		BufferedImage img = new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);
+		String[] rows = drawing.split("\n");
+		for (int j = 0; j < 16; j++) {
+			for (int i = 0; i < 16; i++) {
+				if (rows[j].charAt(i) != '.') {
+					set(img, i, j, PALETTE.get(rows[j].charAt(i)));
+				}
+			}
+		}
+		return img;
+	}
+
+	/** La flèche en vol (32 × 32) : le fût et ses ailettes de pierre, la pointe à droite, puis l'arrière vu de face. */
+	static BufferedImage flyingArrow() {
+		BufferedImage img = new BufferedImage(32, 32, BufferedImage.TYPE_INT_ARGB);
+		String[] side = {"www..........kk.", "gGw.........kGGk", "kbBBBBBBBBBBgGGw", "gGw.........kggk", "www..........kk."};
+		for (int j = 0; j < 5; j++) {
+			for (int i = 0; i < 16; i++) {
+				if (side[j].charAt(i) != '.') {
+					int color = PALETTE.get(side[j].charAt(i));
+					set(img, i, j, color);
+					set(img, 31 - i, j, color);
+				}
+			}
+			for (int x = 0; x <= 5; x += 5) { // une croix de pierre
+				set(img, x + 2, 5 + j, j == 2 ? 0x5a3d1e : 0x8f8f96);
+				set(img, x + j, 7, j == 2 ? 0x5a3d1e : 0x8f8f96);
+			}
+		}
+		return img;
+	}
+
+	/** Le médaillon porté (64 × 32) : une ficelle autour du cou et l'écaille sur la poitrine, le reste transparent. */
+	static BufferedImage wornMedallion() {
+		BufferedImage img = new BufferedImage(64, 32, BufferedImage.TYPE_INT_ARGB);
+		String[] front = {"S......S", ".s....s.", "..S..S..", "..oOOo..", "..OCcO..", "..oTpo..", "...oo..."};
+		for (int j = 0; j < front.length; j++) {
+			for (int i = 0; i < 8; i++) {
+				if (front[j].charAt(i) != '.') {
+					set(img, 20 + i, 20 + j, PALETTE.get(front[j].charAt(i)));
+				}
+			}
+		}
+		for (int j = 0; j < 4; j++) { // sur les épaules
+			set(img, 20, 16 + j, 0xd8d2c4);
+			set(img, 27, 16 + j, 0xd8d2c4);
+		}
+		for (int i = 0; i < 8; i++) { // dans la nuque
+			set(img, 32 + i, 20, i % 2 == 0 ? 0xd8d2c4 : 0xf5f1e6);
+		}
+		return img;
+	}
 
 	/** Un œuf turquoise à écailles, avec une petite nageoire rose. */
 	static BufferedImage egg() {

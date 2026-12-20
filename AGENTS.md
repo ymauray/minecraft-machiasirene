@@ -16,6 +16,8 @@ java tools/Textures.java src/main/resources/assets/machiasirene docs   # régén
 - `Machiasirene` / `MachiasireneClient` : enregistrement de l'entité, de l'œuf, du son, de l'apparition naturelle et du rendu.
 - `Siren` : la créature. Nage, territoire, écart de 64 blocs entre sirènes, sauvegarde.
 - `SirenSong` : les règles du chant (portée, délai, téléportation, répit).
+- `RockArrow`, `RockArrowItem`, `RockArrowRenderer` : la flèche de roche, seule arme contre les sirènes.
+- `MedallionItem` : le médaillon de respiration et ses charges.
 - `SirenVariant` : les cinq apparences.
 - `SirenModel`, `SirenRenderer`, `SirenRenderState` : le modèle, ses animations et le rendu.
 - `src/gametest/` : les règles vérifiées avec un vrai joueur en solo.

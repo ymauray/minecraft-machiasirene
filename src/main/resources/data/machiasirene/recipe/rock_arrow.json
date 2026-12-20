@@ -1,0 +1,17 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"key": {
+		"R": "minecraft:stone",
+		"/": "minecraft:stick"
+	},
+	"pattern": [
+		" R ",
+		"R/R",
+		" / "
+	],
+	"result": {
+		"count": 4,
+		"id": "machiasirene:rock_arrow"
+	}
+}
