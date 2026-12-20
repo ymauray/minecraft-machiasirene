@@ -33,4 +33,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" build/libs/machiasirene-*.jar \
-            --verify-tag --generate-notes --title "Drone de cuivre $GITHUB_REF_NAME"
+            --verify-tag --generate-notes --title "Machiasirène $GITHUB_REF_NAME"

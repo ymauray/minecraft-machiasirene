@@ -30,3 +30,5 @@ java tools/Textures.java src/main/resources/assets/machiasirene docs   # régén
 - Tout texte affiché en jeu passe par `en_us.json` et `fr_fr.json`.
 - Un changement de comportement met à jour le README et le test.
 - Les règles du chant sont celles choisies par l'autrice de l'idée : ne pas ajouter de protection contre les sirènes.
+- Publier une version ou passer à une nouvelle version de Minecraft : suivre la section « Publier une version » de `CONTRIBUTING.md`.
+- `main` est protégée : toute modification passe par une branche et une pull request, mergée en squash une fois la CI verte.

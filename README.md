@@ -1,5 +1,8 @@
 # Machiasirène
 
+[![CI](https://github.com/ymauray/minecraft-machiasirene/actions/workflows/ci.yml/badge.svg)](https://github.com/ymauray/minecraft-machiasirene/actions/workflows/ci.yml)
+[![Licence : CC0 1.0](https://img.shields.io/badge/licence-CC0%201.0-blue)](LICENSE)
+
 Mod Fabric pour Minecraft 26.4 qui ajoute des sirènes machiavéliques. Si l'une d'elles chante, fuyez !
 
 ![Les cinq sirènes](docs/sirenes.png)
@@ -63,6 +66,10 @@ Il faut Java 25.
 ## Textures et chant
 
 Tout est créé par programme, sans partir d'aucun fichier du jeu : les textures par `tools/Textures.java`, le chant par `tools/Song.java`. La commande à lancer est en tête de chaque fichier.
+
+## Contribuer
+
+Les contributions sont les bienvenues : voir [CONTRIBUTING.md](CONTRIBUTING.md). Pour une question ou une idée, passez par les [Discussions](https://github.com/ymauray/minecraft-machiasirene/discussions).
 
 ## Licence
 
