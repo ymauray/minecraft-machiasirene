@@ -1,0 +1,27 @@
+{
+	"schemaVersion": 1,
+	"id": "machiasirene",
+	"version": "${version}",
+	"name": "Machiasirène",
+	"description": "Ajoute des sirènes machiavéliques : si l'une d'elles chante, vous avez deux secondes pour fuir avant de vous retrouver au fond de l'eau.",
+	"authors": [
+		"Yannick"
+	],
+	"license": "CC0-1.0",
+	"icon": "assets/machiasirene/icon.png",
+	"environment": "*",
+	"depends": {
+		"fabricloader": ">=0.20.0",
+		"minecraft": "~26.4",
+		"java": ">=25",
+		"fabric-api": "*"
+	},
+	"entrypoints": {
+		"main": [
+			"fr.machiasirene.Machiasirene"
+		],
+		"client": [
+			"fr.machiasirene.MachiasireneClient"
+		]
+	}
+}

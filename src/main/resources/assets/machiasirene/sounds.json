@@ -1,0 +1,6 @@
+{
+	"entity.siren.song": {
+		"subtitle": "subtitles.machiasirene.siren.song",
+		"sounds": ["machiasirene:siren_song"]
+	}
+}

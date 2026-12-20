@@ -1,0 +1,7 @@
+{
+	"entity.machiasirene.siren": "Siren",
+	"item.machiasirene.siren_spawn_egg": "Siren Spawn Egg",
+	"message.machiasirene.charmed": "The siren has charmed you!",
+	"message.machiasirene.too_close": "Another siren lives less than 64 blocks away",
+	"subtitles.machiasirene.siren.song": "Siren sings"
+}

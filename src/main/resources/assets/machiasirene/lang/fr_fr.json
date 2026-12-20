@@ -1,0 +1,7 @@
+{
+	"entity.machiasirene.siren": "Sirène",
+	"item.machiasirene.siren_spawn_egg": "Oeuf d'apparition de sirène",
+	"message.machiasirene.charmed": "La sirène vous a charmé !",
+	"message.machiasirene.too_close": "Une autre sirène vit à moins de 64 blocs",
+	"subtitles.machiasirene.siren.song": "Une sirène chante"
+}
