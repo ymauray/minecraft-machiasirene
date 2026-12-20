@@ -5,7 +5,7 @@
 
 Mod Fabric pour Minecraft 26.4 qui ajoute des sirènes machiavéliques. Si l'une d'elles chante, fuyez !
 
-![Les cinq sirènes](docs/sirenes.png)
+![Les cinq sirènes](docs/galerie/sirenes.jpg)
 
 ## Les sirènes
 

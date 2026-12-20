@@ -39,7 +39,7 @@ Réservé au mainteneur. `main` est protégée : chaque changement de fichier pa
    - un correctif : `1.0.0` → `1.0.1` ;
    - une nouvelle fonctionnalité, par exemple un nouvel objet : `1.0.0` → `1.1.0` ;
    - un changement qui casse les mondes existants (sirènes ou objets perdus) : `1.0.0` → `2.0.0`.
-2. **Ouvrir une PR** qui change `version` dans `gradle.properties`, sans suffixe (`version=1.1.0`). Si le comportement change, mettre à jour le `README.md` dans la même PR. La merger en squash une fois la CI verte.
+2. **Ouvrir une PR** qui change `version` dans `gradle.properties`, sans suffixe (`version=1.1.0`). Si le comportement change, mettre à jour dans la même PR le `README.md` et `docs/modrinth.md`. La merger en squash une fois la CI verte.
 3. **Pousser le tag** depuis `main` à jour :
 
    ```sh
@@ -49,13 +49,22 @@ Réservé au mainteneur. `main` est protégée : chaque changement de fichier pa
 
    Le workflow `release.yml` compile le mod et crée la [release GitHub](https://github.com/ymauray/minecraft-machiasirene/releases) avec le jar, par exemple `machiasirene-1.1.0+26.4.jar`. Il refuse un tag qui ne correspond pas à `gradle.properties`.
 
+4. **Publier sur Modrinth**, à la main, une fois le projet créé d'après `docs/fiche-modrinth.md` : nouvelle version, avec
+   - le fichier `machiasirene-X.Y.Z+26.4.jar` de la release (pas le jar `-sources`) ;
+   - le numéro de version `X.Y.Z+26.4` ;
+   - la version de Minecraft visée, le chargeur Fabric et la dépendance Fabric API, obligatoire ;
+   - le canal *Release* ;
+   - un journal des modifications, repris des notes de la release GitHub.
+
+   Si `docs/modrinth.md` a changé, recopier aussi la description de la page.
+
 ### Passer à une nouvelle version de Minecraft
 
 Dans une PR :
 
 1. Dans `gradle.properties`, changer `minecraft_version`, `fabric_api_version` et, si besoin, `loader_version` et `loom_version`, d'après [fabricmc.net/develop](https://fabricmc.net/develop).
 2. Corriger le code si le jeu a changé, puis lancer le test et vérifier les sirènes en jeu.
-3. Mettre à jour la version visée dans `src/main/resources/fabric.mod.json` (`"minecraft": "~26.4"`) et le `README.md`.
+3. Mettre à jour la version visée dans `src/main/resources/fabric.mod.json` (`"minecraft": "~26.4"`), le `README.md` et `docs/modrinth.md`.
 4. Monter la version du mod, puis publier comme ci-dessus. Un simple portage, sans changement de jeu, ne monte que le dernier chiffre. Le suffixe du jar suit tout seul : `+26.4`.
 
 Une version publiée pour l'ancien Minecraft reste disponible pour les joueurs qui y sont restés.
