@@ -5,7 +5,8 @@
 	"environment": "*",
 	"entrypoints": {
 		"fabric-client-gametest": [
-			"fr.machiasirene.test.SirenClientTest"
+			"fr.machiasirene.test.SirenClientTest",
+			"fr.machiasirene.test.SirenGallery"
 		]
 	}
 }

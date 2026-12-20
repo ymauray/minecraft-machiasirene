@@ -42,6 +42,9 @@ public class SirenClientTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		if (SirenGallery.ENABLED) {
+			return;
+		}
 		this.context = context;
 		TestWorldSave save;
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
@@ -127,6 +130,17 @@ public class SirenClientTest implements FabricClientGameTest {
 		context.takeScreenshot("charme");
 		context.waitTicks(50);
 		check("plus de chant pendant le répit", !siren().isSinging());
+		server.runCommand("gamemode creative @a");
+
+		// Neuf minutes et demie, puis la fin des dix minutes, en accéléré.
+		fastForward(context, server, 11400);
+		check("répit encore là après neuf minutes et demie", immune());
+		fastForward(context, server, 600);
+		check("répit terminé après dix minutes", !immune());
+		server.runCommand("execute at @e[type=machiasirene:siren] run tp @a ~ ~ ~3");
+		server.runCommand("gamemode survival @a");
+		context.waitTicks(50);
+		check("elle charme de nouveau le même joueur", immune());
 		server.runCommand("gamemode creative @a");
 	}
 
@@ -293,6 +307,21 @@ public class SirenClientTest implements FabricClientGameTest {
 			ItemStack stack = player(s).getItemBySlot(EquipmentSlot.CHEST);
 			return stack.getMaxDamage() - stack.getDamageValue();
 		});
+	}
+
+	/**
+	 * Fait avancer le monde plus vite que le temps réel. Dans un test, {@code tick sprint} n'accélère rien :
+	 * le serveur y attend le client à chaque tick.
+	 */
+	static void fastForward(ClientGameTestContext context, TestServerContext server, int ticks) {
+		for (int done = 0; done < ticks; done += 100) {
+			server.runOnServer(s -> {
+				for (int i = 0; i < 100; i++) {
+					s.overworld().tick(() -> true);
+				}
+			});
+			context.waitTick();
+		}
 	}
 
 	private void summon(String variant) {

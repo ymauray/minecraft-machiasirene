@@ -7,6 +7,7 @@ Mod Fabric pour Minecraft 26.4 (mappings Mojang, Java 25) qui ajoute des sirène
 ```sh
 ./gradlew build               # compile ; le jar est dans build/libs/
 ./gradlew runClientGameTest   # test en jeu (environ une minute, ouvre une fenêtre) ; captures dans build/run/clientGameTest/screenshots/
+MACHIASIRENE_GALERIE=1 ./gradlew runClientGameTest   # images de la page Modrinth et relevé des apparitions naturelles, sans le test
 ./gradlew runClient           # jeu avec le mod
 java tools/Textures.java src/main/resources/assets/machiasirene docs   # régénère les textures et l'icône
 ```
@@ -28,7 +29,7 @@ java tools/Textures.java src/main/resources/assets/machiasirene docs   # régén
 - Code commenté en français : chaque classe et chaque méthode a sa description.
 - Ne jamais versionner de fichier de Minecraft. Les textures et le chant sont générés par `tools/` : modifier le script, pas le résultat.
 - Tout texte affiché en jeu passe par `en_us.json` et `fr_fr.json`.
-- Un changement de comportement met à jour le README et le test.
+- Un changement de comportement met à jour le README, `docs/modrinth.md` et le test.
 - Les règles du chant sont celles choisies par l'autrice de l'idée : ne pas ajouter de protection contre les sirènes.
 - Publier une version ou passer à une nouvelle version de Minecraft : suivre la section « Publier une version » de `CONTRIBUTING.md`.
 - `main` est protégée : toute modification passe par une branche et une pull request, mergée en squash une fois la CI verte.
